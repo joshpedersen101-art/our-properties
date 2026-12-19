@@ -1,0 +1,24 @@
+# Free Supabase projects pause after about a week with no activity.
+# This makes one tiny request every 3 days so ours never pauses. It calls ping(), which reads no data.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '41 14 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then echo "Add the VITE_SUPABASE_URL secret first."; exit 1; fi
+          curl --fail --silent --show-error -X POST \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            "$SUPABASE_URL/rest/v1/rpc/ping" -d '{}'
+          echo " ← Supabase answered. All good."
