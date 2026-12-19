@@ -11,6 +11,7 @@ const path = process.env.SHEET_XLSX ?? '';
 const run = path && existsSync(path) ? describe : describe.skip;
 
 run('import of the real sheet', () => {
+  if (!existsSync(path)) return;
   const wb = readXlsx(new Uint8Array(readFileSync(path)));
   const bundle = importSheet(wb);
   const d = bundle.data;
